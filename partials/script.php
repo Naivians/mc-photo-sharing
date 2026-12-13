@@ -1,314 +1,64 @@
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
 <script>
-    const bridesmaids = [{
-            name: "Vence Telebrico",
-            img: "vence.png"
-        },
-        {
-            name: "Barbie Austria",
-            img: "barbs.png"
-        },
-        {
-            name: "Joan Madera",
-            img: "joan.png"
-        },
-        {
-            name: "Grasya Zapanta",
-            img: "grasya.png"
-        },
-        {
-            name: "Johana Amiler",
-            img: "hann.png"
-        },
-        {
-            name: "Anna Al Dave",
-            img: "anna.png"
-        },
-        {
-            name: "Hazel Villanueva",
-            img: "hazel.png"
-        },
-        {
-            name: "Jennelyn Albarico",
-            img: "jen.png"
-        },
-        {
-            name: "Michelle Justiniano",
-            img: "michelle.png"
-        },
-        {
-            name: "Rhia Mae Madera",
-            img: "rhia.png"
-        },
-        {
-            name: "Karen Avila",
-            img: "karen.png"
-        }
-    ];
+(function () {
+    // ---- Loader ----
+    const loader = document.getElementById("loader");
+    const hideLoader = () => loader && loader.classList.add("is-done");
+    window.addEventListener("load", () => setTimeout(hideLoader, 600));
+    setTimeout(hideLoader, 4000); // never keep guests waiting on a slow image
 
-    const groomsmen = [{
-            name: "Deither Mantilla",
-            img: "Deither.png"
-        },
-        {
-            name: "Joel Amiler",
-            img: "joel.jfif"
-        },
-        {
-            name: "Jericho Cruz",
-            img: "Jericho.jpeg"
-        },
-        {
-            name: "Robert Rances Madera",
-            img: "Robert.PNG"
-        },
-        {
-            name: "Johnrey Madera",
-            img: "yuri.png"
-        },
-        {
-            name: "Aci Madera",
-            img: "Aci.png"
-        },
-        {
-            name: "John Paolo Madera Manuel",
-            img: "Paolo.jpg"
-        },
-        {
-            name: "Christopher Guinoo",
-            img: "toper.png"
-        },
-        {
-            name: "Micko Villanueva",
-            img: "miks.jfif"
-        },
-        {
-            name: "Ken Atanacio",
-            img: "ken.png"
-        },
-        {
-            name: "Prince Aquilan",
-            img: "kulot.png"
-        }
-    ];
+    // ---- Scroll animations ----
+    AOS.init({ duration: 900, easing: "ease-out-cubic", once: true, offset: 60 });
 
-    const bridesCOntainer = document.getElementById("bridesmaids-track");
-    const groomsmenContainer = document.getElementById("groomsmen-track");
-
-    function createBrideCard(person) {
-        return `
-    <div class="group relative overflow-hidden rounded-2xl cursor-pointer flex-shrink-0 w-[280px] md:w-[300px] lg:w-[320px] snap-center">
-      
-      <div class="aspect-[3/4] overflow-hidden">
-        <img 
-          src="./assets/img/bridesmaid/${person.img}" 
-          loading="lazy"
-          decoding="async"
-          alt="Bridesmaid"
-          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-      </div>
-
-      <div class="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-ocean-900/90 to-transparent">
-        <p class="text-ocean-200 text-xs uppercase tracking-widest mb-1">Bridesmaid</p>
-        <h3 class="text-white text-2xl font-serif">${person.name}</h3>
-      </div>
-
-    </div>
-  `;
+    // ---- Our story: polaroids drop onto the board as they scroll into view ----
+    const board = document.querySelector("[data-polaroids]");
+    if (board && "IntersectionObserver" in window &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        board.classList.add("anim-ready");
+        const io = new IntersectionObserver(entries => entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+        }), { threshold: 0.25 });
+        board.querySelectorAll(".pola").forEach(p => io.observe(p));
     }
 
-    function createGroomCard(person) {
-        return `
-    <div class="group relative overflow-hidden rounded-2xl cursor-pointer flex-shrink-0 w-[280px] md:w-[300px] lg:w-[320px] snap-center">
-      
-      <div class="aspect-[3/4] overflow-hidden">
-        <img 
-          src="./assets/img/grooms/${person.img}" 
-          loading="lazy"
-          decoding="async"
-          alt="grooms"
-          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-      </div>
+    // ---- Countdown / married-for counter ----
+    const weddingDate = <?= site_wedding_ts() * 1000 ?>;
+    const afterText = <?= json_encode([
+        'eyebrow' => site('counter.eyebrow_after'),
+        'title' => em(site('counter.title_after')),
+        'sub' => site('counter.sub_after'),
+    ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
+    const el = id => document.getElementById(id);
+    const pad = n => String(n).padStart(2, "0");
 
-      <div class="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-ocean-900/90 to-transparent">
-        <p class="text-ocean-200 text-xs uppercase tracking-widest mb-1">Groomsmen</p>
-        <h3 class="text-white text-2xl font-serif">${person.name}</h3>
-      </div>
-
-    </div>
-  `;
+    function tick() {
+        let gap = weddingDate - Date.now();
+        if (gap < 0) {
+            gap = -gap;
+            el("countdown-eyebrow").textContent = afterText.eyebrow;
+            el("countdown-title").innerHTML = afterText.title;
+            el("countdown-sub").textContent = afterText.sub;
+        }
+        const s = 1000, m = s * 60, h = m * 60, d = h * 24;
+        el("days").textContent = Math.floor(gap / d).toLocaleString();
+        el("hours").textContent = pad(Math.floor((gap % d) / h));
+        el("minutes").textContent = pad(Math.floor((gap % h) / m));
+        el("seconds").textContent = pad(Math.floor((gap % m) / s));
     }
+    tick();
+    setInterval(tick, 1000);
 
-    bridesCOntainer.innerHTML = bridesmaids.map(createBrideCard).join("");
-    groomsmenContainer.innerHTML = groomsmen.map(createGroomCard).join("");
-
-    const playBtn = document.querySelector(".play-btn")
-    const StopSong = document.getElementById("playBtn");
-    const timeline = document.getElementById("timelineContent")
-    const items = document.querySelectorAll(".timeline-item")
-    const song = document.getElementById("weddingSong")
-
-    window.addEventListener("scroll", function() {
-        if (window.scrollY > 1000) {
-            StopSong.classList.add("show");
-        } else {
-            StopSong.classList.remove("show");
-        }
-    });
-
-    playBtn.addEventListener("click", () => {
-
-        if (song.paused) {
-            playBtn.innerHTML = "<i class='bx bx-pause'></i>";
-            song.play()
-        } else {
-            song.pause();
-            playBtn.innerHTML = "<i class='bx bx-play'></i>";
-        }
-
-        setTimeout(() => {
-            items.forEach((item, i) => {
-                setTimeout(() => {
-                    item.classList.add("show")
-                }, i * 400)
-            })
-        }, 200)
-
-    })
-
-    StopSong.addEventListener("click", () => {
-        if (song.paused) {
-            StopSong.innerHTML = "<i class='bx bx-pause'></i>";
-            song.play()
-        } else {
-            song.pause();
-            StopSong.innerHTML = "<i class='bx bx-play'></i>";
-        }
-    })
-
-    const weddingDate = new Date("May 09, 2026 00:00:00").getTime();
-
-    function updateCountdown() {
-
-        const now = new Date().getTime();
-        const gap = weddingDate - now;
-
-        const second = 1000;
-        const minute = second * 60;
-        const hour = minute * 60;
-        const day = hour * 24;
-
-        const d = Math.floor(gap / day);
-        const h = Math.floor((gap % day) / hour);
-        const m = Math.floor((gap % hour) / minute);
-        const s = Math.floor((gap % minute) / second);
-
-        document.getElementById("days").innerText = d;
-        document.getElementById("hours").innerText = h;
-        document.getElementById("minutes").innerText = m;
-        document.getElementById("seconds").innerText = s;
-
-    }
-
-    setInterval(updateCountdown, 1000);
-
-    function scrollBridesmaids(direction) {
-        const track = document.getElementById('bridesmaids-track');
-        const cardWidth = track.querySelector('div').offsetWidth + 24; // card width + gap
-        track.scrollBy({
-            left: direction * cardWidth,
-            behavior: 'smooth'
+    // ---- Entourage tabs ----
+    const tabs = document.querySelectorAll(".tab");
+    tabs.forEach(tab => tab.addEventListener("click", () => {
+        tabs.forEach(t => {
+            const on = t === tab;
+            t.classList.toggle("is-active", on);
+            t.setAttribute("aria-selected", on);
+            document.getElementById("grid-" + t.dataset.tab).classList.toggle("is-active", on);
         });
-        updateDots('bridesmaids');
-    }
-
-    function scrollGroomsmen(direction) {
-        const track = document.getElementById('groomsmen-track');
-        const cardWidth = track.querySelector('div').offsetWidth + 24;
-        track.scrollBy({
-            left: direction * cardWidth,
-            behavior: 'smooth'
-        });
-        updateDots('groomsmen');
-    }
-
-    function generateDots(containerId, trackId) {
-        const track = document.getElementById(trackId);
-        const container = document.getElementById(containerId);
-        const cards = track.querySelectorAll('.snap-center');
-        const visibleCards = window.innerWidth >= 1024 ? 3 : window.innerWidth >= 768 ? 2 : 1;
-        const dotCount = Math.ceil(cards.length / visibleCards);
-
-        container.innerHTML = '';
-        for (let i = 0; i < dotCount; i++) {
-            const dot = document.createElement('button');
-            dot.className = `w-2 h-2 rounded-full transition-all ${i === 0 ? 'bg-ocean-600 w-6' : 'bg-ocean-300'}`;
-            dot.onclick = () => {
-                const cardWidth = track.querySelector('div').offsetWidth + 24;
-                track.scrollTo({
-                    left: i * cardWidth * visibleCards,
-                    behavior: 'smooth'
-                });
-            };
-            container.appendChild(dot);
-        }
-    }
-
-    function updateDots(type) {
-        const track = document.getElementById(`${type}-track`);
-        const container = document.getElementById(`${type}-dots`);
-        const dots = container.querySelectorAll('button');
-        const scrollPos = track.scrollLeft;
-        const cardWidth = track.querySelector('div').offsetWidth + 24;
-        const activeIndex = Math.round(scrollPos / cardWidth);
-
-        dots.forEach((dot, i) => {
-            dot.className = `w-2 h-2 rounded-full transition-all ${i === activeIndex ? 'bg-ocean-600 w-6' : 'bg-ocean-300'}`;
-        });
-    }
-
-    window.addEventListener('load', () => {
-        generateDots('bridesmaids-dots', 'bridesmaids-track');
-        generateDots('groomsmen-dots', 'groomsmen-track');
-    });
-
-    window.addEventListener('resize', () => {
-        generateDots('bridesmaids-dots', 'bridesmaids-track');
-        generateDots('groomsmen-dots', 'groomsmen-track');
-    });
-
-    document.getElementById('bridesmaids-track').addEventListener('scroll', () => updateDots('bridesmaids'));
-    document.getElementById('groomsmen-track').addEventListener('scroll', () => updateDots('groomsmen'));
-
-    const btnBridesmaids = document.getElementById('btn-bridesmaids');
-    const btnGroomsmen = document.getElementById('btn-groomsmen');
-    const gridBridesmaids = document.getElementById('grid-bridesmaids');
-    const gridGroomsmen = document.getElementById('grid-groomsmen');
-
-    gridGroomsmen.classList.remove('opacity-0', 'pointer-events-none');
-
-    const observerOptions = {
-        threshold: 0.15,
-        rootMargin: "0px 0px -50px 0px"
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('active');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-
-    const modal = document.getElementById('success-modal');
-    const modalContent = document.getElementById('modal-content');
-    const closeModal = document.getElementById('close-modal');
-    const modalBackdrop = document.getElementById('modal-backdrop');
-    window.addEventListener('scroll', () => {
-        const scrolled = window.scrollY;
-        const heroBg = document.getElementById('hero-bg');
-        if (scrolled < window.innerHeight) {
-            heroBg.style.transform = `scale(1.1) translateY(${scrolled * 0.5}px)`;
-        }
-    });
+    }));
+})();
 </script>

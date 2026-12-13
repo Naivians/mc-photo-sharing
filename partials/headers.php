@@ -1,7 +1,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MC | The Wedding</title>
+    <?php require_once __DIR__ . '/../site-content.php'; ?>
+    <title><?= e(site('meta.title')) ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,9 +12,7 @@
         ? '../assets/style.css'
         : './assets/style.css'; ?>">
 
-    <link rel="icon" type="image/png" href="<?php echo (isset($scriptName) && $scriptName == 'admin.php')
-        ? './logo.png'
-        : 'logo.png'; ?>">
+    <link rel="icon" href="<?= site_v(site('couple.logo')) ?>">
         
     <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
     <link href="https://cdn.boxicons.com/3.0.8/fonts/filled/boxicons-filled.min.css" rel="stylesheet">
@@ -26,28 +25,39 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Allura&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500&display=swap"
         rel="stylesheet">
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <!-- Blush & Ink theme (shared nav, loader, music, footer + uploader restyle) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?php echo (isset($scriptName) && $scriptName == 'admin.php') ? '../assets/site.css?v=16' : './assets/site.css?v=16'; ?>">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
+                        // Dusty blue — softer, classic wedding tone
                         ocean: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            200: '#bae6fd',
-                            300: '#7dd3fc',
-                            400: '#38bdf8',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                            700: '#0369a1',
-                            800: '#075985',
-                            900: '#0c4a6e',
-                            950: '#082f49',
+                            50: '#f4f7fa',
+                            100: '#e6edf3',
+                            200: '#cbd8e4',
+                            300: '#a9bfd3',
+                            400: '#86a3bd',
+                            500: '#6886a3',
+                            600: '#556f8a',
+                            700: '#465b72',
+                            800: '#3b4b5e',
+                            900: '#2f3b4a',
+                            950: '#1f2833',
                         },
-                        pearl: '#fdfbf7',
+                        gold: {
+                            200: '#efe3c8',
+                            300: '#e3cfa4',
+                            400: '#cfb47e',
+                            500: '#b8975a',
+                            600: '#9a7a42',
+                        },
+                        pearl: '#faf7f2',
                     },
                     fontFamily: {
                         serif: ['"Cormorant Garamond"', 'serif'],
@@ -78,16 +88,16 @@
         }
 
         ::-webkit-scrollbar-track {
-            background: #f0f9ff;
+            background: #faf7f2;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #bae6fd;
+            background: #cfb47e;
             border-radius: 4px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: #7dd3fc;
+            background: #b8975a;
         }
 
         .glass {
@@ -112,7 +122,7 @@
         #loader {
             position: fixed;
             inset: 0;
-            background: #f0f9ff;
+            background: #faf7f2;
             z-index: 9999;
             display: flex;
             justify-content: center;

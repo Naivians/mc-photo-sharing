@@ -1,8 +1,43 @@
-<section class="location" id="location" data-aos-duration="1000" data-aos-easing="ease-in-out" data-aos="fade-up">
-    <picture>
-        <source srcset="./assets/img/mobile.png" media="(max-width: 768px)">
-        <img src="./assets/img/location.png" alt="Location">
-    </picture>
+<section id="location" class="section venue">
+    <div class="wrap">
+        <div class="section-head" data-aos="fade-up">
+            <p class="chapter" data-num="04"><?= e(site('venue.label')) ?></p>
+            <h2 class="display h-section"><?= em(site('venue.heading')) ?></h2>
+        </div>
+
+        <div class="venue__card" data-aos="fade-up">
+            <div class="venue__img">
+                <img src="<?= site_v(site('venue.photo')) ?>" alt="<?= e(site('venue.photo_alt')) ?>" loading="lazy">
+            </div>
+            <div class="venue__info">
+                <p class="kicker"><?= e(site($isMarried ? 'venue.kicker_after' : 'venue.kicker_before')) ?></p>
+                <h3 class="venue__name"><?= e(site('venue.name')) ?></h3>
+                <ul class="venue__list">
+                    <li><span>Date</span><?= site_date('l, F j, Y') ?></li>
+                    <li><span>Place</span><?= e(site('venue.address')) ?></li>
+                </ul>
+                <?php if (site('venue.directions')): ?>
+                <a href="<?= e(site('venue.directions')) ?>"
+                    target="_blank" rel="noopener" class="mc-btn mc-btn--ink"><i class='bx bx-navigation'></i> Get directions</a>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <?php if (site('venue.map')): ?>
+        <div class="venue__map" data-aos="fade-up">
+            <iframe
+                src="<?= e(site('venue.map')) ?>"
+                allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map to the venue"></iframe>
+        </div>
+        <?php endif; ?>
+    </div>
 </section>
 
-<iframe  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3860.6883487903256!2d121.1004664!3d14.616821199999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397b9006a2cee89%3A0x97f4b59d3dd4631f!2sThe%20Home%20of%20Authentic%20Laing%202%20-%20Brick%20Road!5e0!3m2!1sen!2sph!4v1775206066607!5m2!1sen!2sph" width="70%" height="230" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="my-3"></iframe>
+<section id="share" class="section share">
+    <div class="share__inner" data-aos="fade-up">
+        <p class="script"><?= e(site('share.script')) ?></p>
+        <h2 class="display"><?= em(site('share.heading')) ?></h2>
+        <p class="lede"><?= e(site('share.lede')) ?></p>
+        <a href="./uploader.php" class="mc-btn mc-btn--ink"><i class='bx bx-upload'></i> <?= e(site('share.button')) ?></a>
+    </div>
+</section>

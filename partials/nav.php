@@ -1,89 +1,64 @@
-<?php $scriptName = basename($_SERVER['SCRIPT_NAME']) ?? ''; ?>
+<?php
+require_once __DIR__ . '/../site-content.php';
+$scriptName = basename($_SERVER['SCRIPT_NAME'] ?? '');
+$onHome = $scriptName !== 'uploader.php';
+// On the uploader page the section links point back to the homepage.
+$base = $onHome ? '' : 'index.php';
+$links = [
+    ['#story', 'Our Story'],
+    ['#party', 'Entourage'],
+    ['#sponsors', 'Sponsors'],
+    ['#location', 'Venue'],
+];
+?>
+<nav class="mc-nav" id="mc-nav" aria-label="Main">
+    <a href="<?= $onHome ? '#home' : 'index.php' ?>" class="mc-nav__logo" aria-label="<?= e(site_couple()) ?> — home">
+        <img src="<?= site_v(site('couple.logo')) ?>" alt="<?= e(site_couple()) ?>">
+    </a>
 
-<nav class="fixed w-full z-50 transition-all duration-300 py-6 px-6 lg:px-12 flex justify-between items-center"
-    id="navbar">
-    <img src="./logo.png" alt="our logo" style="width: 100px; height: auto;">
-
-    <div class="hidden md:flex space-x-8 items-center">
-        <?php
-        if ($scriptName == 'uploader.php') {
-        ?>
-            <a href="index.php" class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors">Home</a>
-        <?php
-        } else {
-        ?>
-            <a href="#home" class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors">Home</a>
-            <a href="#party" class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors">The
-                Party</a>
-
-            <a href="#sponsors"
-                class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors">Sponsors</a>
-            <a href="#location"
-                class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors">Location</a>
-            <a href="./uploader.php"
-                class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors">Gallery</a>
-        <?php
-        }
-        ?>
+    <div class="mc-nav__links">
+        <?php foreach ($links as [$href, $label]): ?>
+            <a href="<?= $base . $href ?>"><?= $label ?></a>
+        <?php endforeach; ?>
+        <?php if ($onHome): ?>
+            <a href="./uploader.php" class="mc-nav__cta">Share Photos</a>
+        <?php else: ?>
+            <a href="index.php" class="mc-nav__cta">Back to Home</a>
+        <?php endif; ?>
     </div>
 
-    <button class="md:hidden z-50 text-ocean-900 focus:outline-none" id="mobile-menu-btn">
-        <i class="fas fa-bars text-2xl"></i>
+    <button class="mc-nav__toggle" id="mc-nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span>
     </button>
 </nav>
 
-<div id="mobile-menu"
-    class="fixed inset-0 bg-pearl z-40 transform translate-x-full transition-transform duration-500 flex flex-col justify-center items-center space-y-8">
-    <?php
-    if ($scriptName == 'uploader.php') {
-    ?>
-        <a href="index.php" class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors">Home</a>
-    <?php
-    } else {
-    ?>
-        <a href="#home" class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors mobile-link">Home</a>
-        <a href="#party" class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors mobile-link">The
-            Party</a>
-
-        <a href="#sponsors" class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors mobile-link">Sponsors</a>
-        <a href="#location" class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors mobile-link">Location</a>
-        <a href="./uploader.php"
-            class="text-sm uppercase tracking-widest hover:text-ocean-500 transition-colors">Gallery</a>
-    <?php
-    }
-    ?>
+<div class="mc-menu" id="mc-menu">
+    <a href="<?= $onHome ? '#home' : 'index.php' ?>"><small>00</small>Home</a>
+    <?php foreach ($links as $i => [$href, $label]): ?>
+        <a href="<?= $base . $href ?>"><small>0<?= $i + 1 ?></small><?= $label ?></a>
+    <?php endforeach; ?>
+    <a href="./uploader.php"><small>05</small>Share Photos</a>
+    <p class="mc-menu__foot"><?= e(site_couple()) ?> · <?= site_date('m.d.Y') ?></p>
 </div>
 
-
 <script>
-    const linkIds = ['home', 'party', 'sponsors', 'location'];
-    const navbar = document.getElementById('navbar');
+    (function () {
+        const nav = document.getElementById('mc-nav');
+        const toggle = document.getElementById('mc-nav-toggle');
+        const root = document.documentElement;
 
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            navbar.classList.add('bg-white/80', 'backdrop-blur-md', 'shadow-sm', 'py-4');
-            navbar.classList.remove('py-6');
-        } else {
-            navbar.classList.remove('bg-white/80', 'backdrop-blur-md', 'shadow-sm', 'py-4');
-            navbar.classList.add('py-6');
-        }
-    });
+        const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
 
-    const mobileBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const mobileLinks = document.querySelectorAll('.mobile-link');
-
-    mobileBtn.addEventListener('click', () => {
-        const isOpen = mobileMenu.classList.toggle('translate-x-full');
-        document.body.style.overflow = isOpen ? 'auto' : 'hidden';
-    });
-
-    mobileLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            setTimeout(() => {
-                mobileMenu.classList.add('translate-x-full');
-                document.body.style.overflow = 'auto';
-            }, 500);
-        });
-    });
+        const setOpen = (open) => {
+            root.classList.toggle('mc-menu-open', open);
+            toggle.setAttribute('aria-expanded', open);
+            toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            document.body.style.overflow = open ? 'hidden' : '';
+        };
+        toggle.addEventListener('click', () => setOpen(!root.classList.contains('mc-menu-open')));
+        document.querySelectorAll('#mc-menu a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+    })();
 </script>

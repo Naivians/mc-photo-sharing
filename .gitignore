@@ -1,0 +1,19 @@
+# Admin password hash (choose it at admin.php)
+admin-password.php
+
+# Guest uploads waiting for approval (keep the folder and its web block)
+pending/*
+!pending/.htaccess
+!pending/index.html
+
+# Site text/photos edited in the admin
+data/
+assets/img/site/
+assets/audio/
+
+# Guest photos/videos and their small copies (private, and too big for git);
+# keep only the folders' web rules
+uploads/*
+!uploads/.htaccess
+thumbs/*
+!thumbs/.htaccess

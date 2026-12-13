@@ -1,5 +1,14 @@
 <?php
-$conn = new mysqli("localhost", "root", "admin7423", "wedding");
+// Local (Laragon) vs live server credentials, picked automatically.
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$isLocal = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$|\.test(:\d+)?$/', $host);
+
+if ($isLocal) {
+    // Laragon's MySQL runs on 3307 because another MySQL service uses 3306 on this PC.
+    $conn = new mysqli("127.0.0.1", "root", "", "wedding", 3307);
+} else {
+    $conn = new mysqli("localhost", "root", "admin7423", "wedding");
+}
 
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);

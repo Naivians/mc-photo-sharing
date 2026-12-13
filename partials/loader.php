@@ -1,9 +1,8 @@
-<!-- Loader -->
-<div id="loader">
-    <div class="text-center">
-        <div class="text-4xl font-serif italic text-ocean-800 mb-4 animate-pulse">M & C</div>
-        <div class="w-16 h-1 bg-ocean-300 mx-auto rounded-full overflow-hidden">
-            <div class="w-full h-full bg-ocean-600 origin-left animate-[spin_1s_ease-in-out_infinite]"></div>
-        </div>
+<!-- Loader (id stays "loader" because assets/main.js on the uploader page hides it) -->
+<div id="loader" class="mc-loader" aria-hidden="true">
+    <div class="mc-loader__inner">
+        <div class="mc-loader__mono">M<span>&amp;</span>C</div>
+        <div class="mc-loader__line"></div>
+        <div class="mc-loader__date">05 · 09 · 2026</div>
     </div>
 </div>
